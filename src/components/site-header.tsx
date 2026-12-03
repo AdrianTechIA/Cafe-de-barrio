@@ -1,73 +1,49 @@
 import Link from 'next/link';
 
+import { MobileMenu } from '@/components/mobile-menu';
 import { SignOutButton } from '@/components/sign-out-button';
 import { currentSession } from '@/lib/auth';
 import { hasShell, site } from '@/lib/site';
 
-const link = 'rounded-md px-3 py-2 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900';
+const link =
+  'rounded-full px-4 py-2 text-[0.95rem] font-semibold text-stone-700 transition-colors hover:bg-sand hover:text-espresso focus-visible:ring-2 focus-visible:ring-brand/40';
 
-// The header every route shares (rendered by layout.tsx): edit the links in `src/lib/site.ts`, restyle it here.
-// Nothing until the app has links or accounts, so a one-page app shows only what was asked for.
+// The public header shows only the navigation; staff who are signed in also see their own links.
 export async function SiteHeader() {
   if (!hasShell()) return null;
   const session = site.accounts ? await currentSession({ admin: false }) : null;
-  const links = session ? [...site.nav, ...site.appNav] : site.nav;
+  // anchors (#carta) work from every page: point them at the home page
+  const pub = site.nav.map((l) => ({ ...l, href: l.href.startsWith('#') ? `/${l.href}` : l.href }));
   const items = (
     <>
-      {links.map((l) => (
+      {pub.map((l) => (
         <Link className={link} href={l.href} key={l.href}>
           {l.label}
         </Link>
       ))}
-      {!site.accounts ? null : session ? (
-        <SignOutButton className={`${link} text-left`} />
-      ) : (
+      {session ? (
         <>
-          <Link className={link} href="/login">
-            Sign in
-          </Link>
-          <Link
-            className="rounded-lg bg-brand px-4 py-2 text-center text-sm font-medium text-white shadow-sm transition-colors hover:opacity-90"
-            href="/register"
-          >
-            Get started
-          </Link>
+          {site.appNav.map((l) => (
+            <Link className={`${link} text-brand`} href={l.href} key={l.href}>
+              {l.label}
+            </Link>
+          ))}
+          <SignOutButton className={`${link} text-left`} />
         </>
-      )}
+      ) : null}
     </>
   );
   return (
-    <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/80 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-sand-deep/50 bg-cream/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link
-          className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight"
-          href="/"
-        >
-          {/* the user's logo (`logo` in src/lib/site.ts); a logo that already spells the name: drop the text */}
-          {site.logo ? <img alt="" className="h-9 w-auto" src={site.logo} /> : null}
-          {site.name}
+        <Link className="flex min-w-0 items-center gap-2.5 font-display text-xl tracking-tight text-espresso" href="/">
+          {site.logo ? <img alt="" className="h-9 w-auto" src={site.logo} /> : (
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-base text-white">C</span>
+          )}
+          <span className="truncate">{site.name}</span>
         </Link>
-        <nav className="hidden items-center gap-1 md:flex">{items}</nav>
-        <details className="relative md:hidden">
-          <summary
-            aria-label="Menu"
-            className="cursor-pointer list-none rounded-md p-2 text-zinc-700 hover:bg-zinc-100 [&::-webkit-details-marker]:hidden"
-          >
-            <svg
-              aria-hidden
-              className="size-6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-              viewBox="0 0 24 24"
-            >
-              <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
-            </svg>
-          </summary>
-          <nav className="absolute right-0 mt-2 grid w-56 gap-1 rounded-xl border border-zinc-200 bg-white p-2 shadow-lg">
-            {items}
-          </nav>
-        </details>
+        <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">{items}</nav>
+        <MobileMenu>{items}</MobileMenu>
       </div>
     </header>
   );

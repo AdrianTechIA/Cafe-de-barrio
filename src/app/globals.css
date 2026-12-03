@@ -1,17 +1,39 @@
 @import 'tailwindcss';
 
-/* The project's design tokens (colours, radius): see _system-docs/design.md. */
+/* Café de Barrio: terracotta, olive and sand (see _system-docs/design.md). */
 @theme {
-  --color-brand: oklch(0.55 0.2 260);
-  --color-accent: oklch(0.75 0.15 70);
+  --color-brand: oklch(0.52 0.13 42);
+  --color-accent: oklch(0.48 0.075 125);
+  --color-cream: oklch(0.975 0.014 85);
+  --color-sand: oklch(0.93 0.03 80);
+  --color-sand-deep: oklch(0.87 0.05 72);
+  --color-espresso: oklch(0.24 0.03 50);
+  --radius-blob: 2.5rem;
+
+  /* the one neutral scale (warm stone): the panel and account pages use zinc, so zinc follows it */
+  --color-zinc-50: var(--color-stone-50);
+  --color-zinc-100: var(--color-stone-100);
+  --color-zinc-200: var(--color-stone-200);
+  --color-zinc-300: var(--color-stone-300);
+  --color-zinc-400: var(--color-stone-400);
+  --color-zinc-500: var(--color-stone-500);
+  --color-zinc-600: var(--color-stone-600);
+  --color-zinc-700: var(--color-stone-700);
+  --color-zinc-800: var(--color-stone-800);
+  --color-zinc-900: var(--color-stone-900);
+  --color-zinc-950: var(--color-stone-950);
 }
 
-/*
- * Fonts: load them in layout.tsx with next/font (`variable: '--font-body'` / `'--font-heading'`) and put both
- * `.variable` classes on <html>; `font-sans` and `font-display` then use them. Keep this block `inline`: a font
- * mapped in the plain @theme block is computed on :root, before the variable exists, and never shows.
- */
 @theme inline {
   --font-sans: var(--font-body, ui-sans-serif), system-ui, sans-serif;
   --font-display: var(--font-heading, var(--font-body, ui-sans-serif)), system-ui, sans-serif;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: auto;
+  }
 }

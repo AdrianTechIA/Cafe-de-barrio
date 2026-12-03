@@ -1,30 +1,39 @@
-# Totalum project
+# Café de Barrio — landing de cafetería de barrio
 
-A Next.js 16 app built with [Totalum](https://totalum.app). It runs on Cloudflare Workers; its data is a D1 (SQLite)
-database used through Drizzle ORM (`src/db/`), with better-auth for accounts (`src/lib/auth.ts`).
+Web sencilla en español con portada, carta y precios, horario y ubicación, galería con ampliación, reseñas,
+reserva de mesa y formulario de contacto. Incluye un panel privado en `/panel`.
 
-## Run locally
+## Cómo arrancar
 
-You need Node 22 and npm. On Linux, the local Workers runtime needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12).
+```bash
+npm install
+npm run db:migrate          # crea las tablas
+npx tsx scripts/seed.ts     # carga los datos de ejemplo
+npm run dev                 # abre http://localhost:3100
+```
 
-1. Download the source code and its `.env` from Totalum (with the VCaaS API: `GET /api/v1/vcaas/projects/<id>/source-code`
-   and `GET …/github/env`, whose `envDev` is the file), and put the `.env` in the project folder.
-2. `npm ci`
-3. `npm run dev`, then open <http://localhost:3100> (`PORT=4000 npm run dev` for another port).
+Comprobación antes de publicar: `npm run check`.
 
-`npm run dev` first applies the migrations in `drizzle/` to the database it serves: with `TOTALUM_ENV=dev` and a
-`TOTALUM_PROJECT_KEY` (the `.env` above), your project's dev database on Totalum, the one the preview shows, so rows
-you create there appear in the preview too; otherwise (a project without a dev database, or no key) a local database
-in `.wrangler/`, which never reaches Totalum (to start it again empty, stop the server and delete `.wrangler/state`).
+## Panel privado (`/panel`)
 
-The built-in integrations (e-mail, AI, files, …) call Totalum with `TOTALUM_PROJECT_KEY` from `.env` and are billed
-to your project as usual. Without a key the app still runs, and only those calls fail with `SDK_NOT_CONFIGURED`.
+Entra en `/login`. Solo accede la cuenta del propietario (su correo debe estar confirmado). Desde el panel:
+mensajes (leído / respondido / archivar), reservas (confirmar / cancelar), horario semanal y cierres puntuales,
+y galería (subir, ordenar y borrar fotos).
 
-## Commands
+## Qué está simulado
 
-- `npm run db:generate`: after you change `src/db/schema.ts`, writes the next migration to `drizzle/`. The next
-  `npm run dev` applies it (or run `npm run db:migrate`, or `npm run db:migrate -- --local` for the local database).
-- `npm run db:migrate`: applies the migrations to the project's database on Totalum, the one `TOTALUM_ENV` in `.env`
-  selects (`dev` or `live`).
-- `npm run build:preview`: the Cloudflare Workers build Totalum deploys. `npx wrangler dev` then serves that build on
-  <http://localhost:8787> in the Workers runtime, on the local database in `.wrangler/`.
+- **Carta, reseñas, mensajes y reservas de muestra**: nombres y textos inventados (`scripts/seed.ts`).
+- **Fotos**: imágenes de stock en `public/gallery/`. Las que subas desde el panel se guardan aparte.
+- **Dirección y teléfono**: datos de ejemplo (Calle Mayor 12, 91 000 00 00). Cámbialos en `src/app/page.tsx`
+  y `src/components/site-footer.tsx`.
+- **Política de privacidad** (`/privacidad`): texto genérico; conviene revisarlo.
+- El aviso por correo de nuevos mensajes y reservas solo sale si hay un correo de propietario configurado.
+
+## Reiniciar los datos de ejemplo
+
+```bash
+npx tsx scripts/seed.ts
+```
+
+Borra y vuelve a crear carta, reseñas, mensajes, reservas, horario, cierres y galería de ejemplo.
+Solo funciona en la base de desarrollo (nunca toca la web publicada).
